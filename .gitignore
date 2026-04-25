@@ -6,4 +6,7 @@ coverage
 .env.local
 .env.*.local
 *.log
+*.err
+.api-dev*.err
+.next-dev*.err
 packages/database/generated
