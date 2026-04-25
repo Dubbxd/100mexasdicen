@@ -1,0 +1,36 @@
+{
+  "name": "@100-mexas-dicen/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm build && pnpm start",
+    "build": "nest build",
+    "start": "node --env-file=../../.env dist/apps/api/src/main.js",
+    "lint": "eslint \"src/**/*.ts\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@100-mexas-dicen/database": "workspace:*",
+    "@100-mexas-dicen/shared": "workspace:*",
+    "@nestjs/common": "^11.0.20",
+    "@nestjs/config": "^4.0.2",
+    "@nestjs/core": "^11.0.20",
+    "@nestjs/jwt": "^11.0.0",
+    "@nestjs/platform-express": "^11.0.20",
+    "@nestjs/platform-socket.io": "^11.0.20",
+    "@nestjs/websockets": "^11.0.20",
+    "@prisma/client": "^6.6.0",
+    "bcryptjs": "^3.0.2",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.1",
+    "helmet": "^8.1.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.6",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.15.2",
+    "vitest": "^3.1.2"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "100-mexas-dicen",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Webapp/PWA multiplayer en tiempo real para jugar encuestas populares.",
+  "scripts": {
+    "dev": "pnpm --filter @100-mexas-dicen/shared build && pnpm --filter @100-mexas-dicen/database build && pnpm --parallel --filter @100-mexas-dicen/api --filter @100-mexas-dicen/web dev",
+    "dev:web": "pnpm --filter @100-mexas-dicen/web dev",
+    "dev:api": "pnpm --filter @100-mexas-dicen/shared build && pnpm --filter @100-mexas-dicen/database build && pnpm --filter @100-mexas-dicen/api dev",
+    "db:generate": "pnpm --filter @100-mexas-dicen/database db:generate",
+    "db:migrate": "pnpm --filter @100-mexas-dicen/database db:migrate",
+    "db:seed": "pnpm --filter @100-mexas-dicen/database db:seed",
+    "db:verify": "pnpm --filter @100-mexas-dicen/database db:verify",
+    "lint": "pnpm --recursive lint",
+    "typecheck": "pnpm --recursive typecheck",
+    "test": "pnpm --recursive test",
+    "build": "pnpm --recursive build"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.31.0",
+    "@typescript-eslint/parser": "^8.31.0",
+    "eslint": "^9.25.0",
+    "eslint-config-next": "^15.3.1",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3"
+  },
+  "packageManager": "pnpm@10.9.0"
+}

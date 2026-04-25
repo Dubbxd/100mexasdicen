@@ -1,0 +1,364 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  HOST
+  ADMIN
+}
+
+enum GameStatus {
+  WAITING_ROOM  @map("waiting_room")
+  READY         @map("ready")
+  FACEOFF       @map("faceoff")
+  TEAM_CONTROL  @map("team_control")
+  STEAL_ATTEMPT @map("steal_attempt")
+  ROUND_SUMMARY @map("round_summary")
+  FAST_MONEY    @map("fast_money")
+  FINISHED      @map("finished")
+  PAUSED        @map("paused")
+}
+
+enum RoundStatus {
+  PENDING       @map("pending")
+  FACEOFF       @map("faceoff")
+  TEAM_CONTROL  @map("team_control")
+  STEAL_ATTEMPT @map("steal_attempt")
+  COMPLETED     @map("completed")
+}
+
+enum PlayerStatus {
+  JOINED       @map("joined")
+  READY        @map("ready")
+  DISCONNECTED @map("disconnected")
+  KICKED       @map("kicked")
+}
+
+enum GameMode {
+  CLASSIC    @map("classic")
+  FAST_MONEY @map("fast_money")
+}
+
+enum GameEventType {
+  GAME_CREATED                @map("game_created")
+  PLAYER_JOINED               @map("player_joined")
+  PLAYER_LEFT                 @map("player_left")
+  TEAM_UPDATED                @map("team_updated")
+  GAME_STARTED                @map("game_started")
+  GAME_PAUSED                 @map("game_paused")
+  GAME_RESUMED                @map("game_resumed")
+  GAME_FINISHED               @map("game_finished")
+  ROUND_STARTED               @map("round_started")
+  FACEOFF_STARTED             @map("faceoff_started")
+  BUZZER_WINNER               @map("buzzer_winner")
+  ANSWER_SUBMITTED            @map("answer_submitted")
+  ANSWER_SUGGESTION           @map("answer_suggestion")
+  ANSWER_REVEALED             @map("answer_revealed")
+  STRIKE_ADDED                @map("strike_added")
+  STEAL_STARTED               @map("steal_started")
+  STEAL_RESOLVED              @map("steal_resolved")
+  SCORE_UPDATED               @map("score_updated")
+  ROUND_COMPLETED             @map("round_completed")
+  FAST_MONEY_STARTED          @map("fast_money_started")
+  FAST_MONEY_ANSWER_SUBMITTED @map("fast_money_answer_submitted")
+  FAST_MONEY_COMPLETED        @map("fast_money_completed")
+  TIMER_STARTED               @map("timer_started")
+  TIMER_ENDED                 @map("timer_ended")
+}
+
+model User {
+  id            String         @id @default(uuid())
+  email         String         @unique
+  passwordHash  String
+  displayName   String
+  role          UserRole       @default(HOST)
+  questionBanks QuestionBank[]
+  games         Game[]
+  events        GameEvent[]
+  revealedAnswers RoundRevealedAnswer[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+}
+
+model QuestionBank {
+  id          String     @id @default(uuid())
+  title       String
+  description String?
+  ownerId     String
+  owner       User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  questions   Question[]
+  games       Game[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([ownerId])
+}
+
+model Question {
+  id                 String            @id @default(uuid())
+  bankId             String
+  bank               QuestionBank      @relation(fields: [bankId], references: [id], onDelete: Cascade)
+  questionText       String
+  normalizedQuestion String
+  category           String?
+  difficulty         String?
+  isActive           Boolean           @default(true)
+  sortOrder          Int               @default(0)
+  answers            QuestionAnswer[]
+  rounds             GameRound[]
+  fastMoneyAnswers   FastMoneyAnswer[]
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([bankId])
+  @@index([category])
+}
+
+model QuestionAnswer {
+  id                 String                @id @default(uuid())
+  questionId         String
+  question           Question              @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  answerText         String
+  normalizedAnswer   String
+  points             Int
+  position           Int
+  aliases            Json                  @default("[]")
+  isActive           Boolean               @default(true)
+  revealedIn         RoundRevealedAnswer[]
+  playerAnswers      PlayerAnswer[]
+  fastMoneyAnswers   FastMoneyAnswer[]
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+
+  @@unique([questionId, position])
+  @@index([questionId])
+}
+
+model Game {
+  id             String           @id @default(uuid())
+  code           String           @unique
+  name           String
+  status         GameStatus       @default(WAITING_ROOM)
+  mode           GameMode         @default(CLASSIC)
+  hostId         String
+  host           User             @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  questionBankId String
+  questionBank   QuestionBank     @relation(fields: [questionBankId], references: [id])
+  settings       Json             @default("{}")
+  currentRoundId String?          @unique
+  currentRound   GameRound?       @relation("CurrentRound", fields: [currentRoundId], references: [id])
+  activeTeamId   String?
+  activeTeam     Team?            @relation("ActiveTeam", fields: [activeTeamId], references: [id])
+  teams          Team[]
+  players        Player[]
+  rounds         GameRound[]      @relation("GameRounds")
+  fastMoney      FastMoneyRound[]
+  events         GameEvent[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([hostId])
+  @@index([questionBankId])
+  @@index([activeTeamId])
+}
+
+model Team {
+  id                 String           @id @default(uuid())
+  gameId             String
+  game               Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  name               String
+  score              Int              @default(0)
+  color              String           @default("#2563EB")
+  sortOrder          Int
+  isActive           Boolean          @default(true)
+  players            Player[]
+  activeForGames     Game[]           @relation("ActiveTeam")
+  controlledRounds   GameRound[]      @relation("RoundControlTeam")
+  stealAttemptRounds GameRound[]      @relation("RoundStealTeam")
+  wonRounds          GameRound[]      @relation("RoundWinningTeam")
+  fastMoneyRounds    FastMoneyRound[]
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@unique([gameId, sortOrder])
+  @@index([gameId])
+}
+
+model Player {
+  id                   String             @id @default(uuid())
+  gameId               String
+  game                 Game               @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  teamId               String?
+  team                 Team?              @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  name                 String
+  status               PlayerStatus       @default(JOINED)
+  socketId             String?
+  sessionToken         String?
+  isConnected          Boolean            @default(true)
+  joinedAt             DateTime           @default(now())
+  lastSeenAt           DateTime           @default(now())
+  answers              PlayerAnswer[]
+  buzzers              Buzzer[]
+  events               GameEvent[]
+  fastMoneyAnswers     FastMoneyAnswer[]
+  fastMoneyAsPlayerOne FastMoneyRound[]   @relation("FastMoneyPlayerOne")
+  fastMoneyAsPlayerTwo FastMoneyRound[]   @relation("FastMoneyPlayerTwo")
+
+  @@index([gameId])
+  @@index([teamId])
+}
+
+model GameRound {
+  id              String                @id @default(uuid())
+  gameId          String
+  game            Game                  @relation("GameRounds", fields: [gameId], references: [id], onDelete: Cascade)
+  currentForGame  Game?                 @relation("CurrentRound")
+  questionId      String
+  question        Question              @relation(fields: [questionId], references: [id])
+  roundNumber     Int
+  status          RoundStatus           @default(PENDING)
+  multiplier      Int                   @default(1)
+  controlTeamId   String?
+  controlTeam     Team?                 @relation("RoundControlTeam", fields: [controlTeamId], references: [id])
+  stealTeamId     String?
+  stealTeam       Team?                 @relation("RoundStealTeam", fields: [stealTeamId], references: [id])
+  winningTeamId   String?
+  winningTeam     Team?                 @relation("RoundWinningTeam", fields: [winningTeamId], references: [id])
+  strikes         Int                   @default(0)
+  bankedPoints    Int                   @default(0)
+  awardedPoints   Int                   @default(0)
+  startedAt       DateTime?
+  completedAt     DateTime?
+  revealedAnswers RoundRevealedAnswer[]
+  playerAnswers   PlayerAnswer[]
+  buzzers         Buzzer[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@unique([gameId, roundNumber])
+  @@index([gameId])
+  @@index([questionId])
+  @@index([controlTeamId])
+  @@index([stealTeamId])
+  @@index([winningTeamId])
+}
+
+model RoundRevealedAnswer {
+  id             String         @id @default(uuid())
+  roundId        String
+  round          GameRound      @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  answerId       String
+  answer         QuestionAnswer @relation(fields: [answerId], references: [id], onDelete: Cascade)
+  revealedById   String?
+  revealedBy     User?          @relation(fields: [revealedById], references: [id], onDelete: SetNull)
+  pointsAwarded  Int
+  createdAt      DateTime       @default(now())
+
+  @@unique([roundId, answerId])
+  @@index([roundId])
+  @@index([answerId])
+}
+
+model PlayerAnswer {
+  id               String          @id @default(uuid())
+  roundId          String
+  round            GameRound       @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  playerId         String
+  player           Player          @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  questionAnswerId String?
+  questionAnswer   QuestionAnswer? @relation(fields: [questionAnswerId], references: [id], onDelete: SetNull)
+  rawAnswer        String
+  normalizedAnswer String
+  isCorrect        Boolean         @default(false)
+  isAccepted       Boolean         @default(false)
+  pointsAwarded    Int             @default(0)
+  createdAt        DateTime        @default(now())
+
+  @@index([roundId])
+  @@index([playerId])
+  @@index([questionAnswerId])
+}
+
+model Buzzer {
+  id               String    @id @default(uuid())
+  roundId          String
+  round            GameRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  playerId         String
+  player           Player    @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  serverReceivedAt DateTime  @default(now())
+  isWinner         Boolean   @default(false)
+  createdAt        DateTime  @default(now())
+
+  @@index([roundId])
+  @@index([playerId])
+  @@index([roundId, serverReceivedAt])
+}
+
+model FastMoneyRound {
+  id            String            @id @default(uuid())
+  gameId        String
+  game          Game              @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  teamId        String
+  team          Team              @relation(fields: [teamId], references: [id])
+  playerOneId   String
+  playerOne     Player            @relation("FastMoneyPlayerOne", fields: [playerOneId], references: [id])
+  playerTwoId   String
+  playerTwo     Player            @relation("FastMoneyPlayerTwo", fields: [playerTwoId], references: [id])
+  status        RoundStatus       @default(PENDING)
+  totalPoints   Int               @default(0)
+  startedAt     DateTime?
+  completedAt   DateTime?
+  answers       FastMoneyAnswer[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([gameId])
+  @@index([teamId])
+  @@index([playerOneId])
+  @@index([playerTwoId])
+}
+
+model FastMoneyAnswer {
+  id                 String          @id @default(uuid())
+  fastMoneyRoundId   String
+  fastMoneyRound     FastMoneyRound  @relation(fields: [fastMoneyRoundId], references: [id], onDelete: Cascade)
+  playerId           String
+  player             Player          @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  questionId         String
+  question           Question        @relation(fields: [questionId], references: [id])
+  questionAnswerId   String?
+  questionAnswer     QuestionAnswer? @relation(fields: [questionAnswerId], references: [id], onDelete: SetNull)
+  rawAnswer          String
+  normalizedAnswer   String
+  points             Int             @default(0)
+  isDuplicate        Boolean         @default(false)
+  createdAt          DateTime        @default(now())
+
+  @@index([fastMoneyRoundId])
+  @@index([playerId])
+  @@index([questionId])
+  @@index([questionAnswerId])
+}
+
+model GameEvent {
+  id            String        @id @default(uuid())
+  gameId        String
+  game          Game          @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  type          GameEventType
+  actorUserId   String?
+  actorUser     User?         @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorPlayerId String?
+  actorPlayer   Player?       @relation(fields: [actorPlayerId], references: [id], onDelete: SetNull)
+  payload       Json          @default("{}")
+  createdAt     DateTime      @default(now())
+
+  @@index([gameId])
+  @@index([actorUserId])
+  @@index([actorPlayerId])
+  @@index([type])
+}

@@ -1,0 +1,39 @@
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>) {
+  digest: '888041224'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>)
+    at stringify (<anonymous>) {
+  digest: '1453699561'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>)
+    at stringify (<anonymous>) {
+  digest: '1453699561'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>)
+    at stringify (<anonymous>) {
+  digest: '1453699561'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>) {
+  digest: '888041224'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>) {
+  digest: '888041224'
+}
+ ⨯ [TypeError: __webpack_modules__[moduleId] is not a function] {
+  digest: '426779369'
+}
+ ⨯ Error: Could not find the module "C:\Users\xsend\Documents\100mexasdicen\node_modules\.pnpm\next@15.5.15_react-dom@19.2.5_react@19.2.5__react@19.2.5\node_modules\next\dist\next-devtools\userspace\app\segment-explorer-node.js#SegmentViewNode" in the React Client Manifest. This is probably a bug in the React Server Components bundler.
+    at stringify (<anonymous>) {
+  digest: '722947900'
+}
+[TypeError: __webpack_modules__[moduleId] is not a function]
+ ⨯ [TypeError: __webpack_modules__[moduleId] is not a function]
+ ⨯ [TypeError: __webpack_modules__[moduleId] is not a function] {
+  page: '/'
+}
